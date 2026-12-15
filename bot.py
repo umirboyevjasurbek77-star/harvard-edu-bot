@@ -90,7 +90,7 @@ async def admin_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     except Exception:
         logger.exception("O‘quvchilar ro‘yxatini olishda xatolik")
-        await update.message.reply_text("❌ Ma’lumotlarni olishda xatolik yuz berdi.")
+                 await update.message.reply_text("❌ Ma’lumotlarni olishda xatolik yuz berdi.")
 async def dbtest(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         db.table("students").select("id").limit(1).execute()
