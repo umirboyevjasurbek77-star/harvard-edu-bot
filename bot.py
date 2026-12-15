@@ -55,6 +55,42 @@ async def admin_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(
             "⛔ Sizda administrator huquqi mavjud emas."
         )
+        async def students_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id):
+        await update.message.reply_text("⛔ Ruxsat yo‘q.")
+        return
+
+    try:
+        result = (
+            db.table("students")
+            .select("id, full_name, phone, parent_phone")
+            .order("id")
+            .execute()
+        )
+
+        students = result.data
+
+        if not students:
+            await update.message.reply_text(
+                "Hozircha bazada o‘quvchilar mavjud emas."
+            )
+            return
+
+        message = "🎓 O‘QUVCHILAR RO‘YXATI:\n\n"
+
+        for student in students[:30]:
+            message += (
+                f"🆔 {student['id']}\n"
+                f"👤 {student['full_name']}\n"
+                f"📱 {student.get('phone') or 'Kiritilmagan'}\n"
+                f"👨‍👩‍👦 Ota-ona: {student.get('parent_phone') or 'Kiritilmagan'}\n\n"
+            )
+
+        await update.message.reply_text(message)
+
+    except Exception:
+        logger.exception("O‘quvchilar ro‘yxatini olishda xatolik")
+        await update.message.reply_text("❌ Ma’lumotlarni olishda xatolik yuz berdi.")
 async def dbtest(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         db.table("students").select("id").limit(1).execute()
@@ -86,6 +122,7 @@ def main():
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("admin", admin_check))
+    application.add_handler(CommandHandler("students", students_list))
     application.add_handler(CommandHandler("dbtest", dbtest))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
