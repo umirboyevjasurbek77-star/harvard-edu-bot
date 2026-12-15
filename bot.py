@@ -209,6 +209,33 @@ async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
         messages.get(update.message.text, "Menyudan bo‘limni tanlang.")
     )
 
+async def groups_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id):
+        await update.message.reply_text("⛔ Ruxsat yo‘q.")
+        return
+
+    try:
+        response = db.table("groups").select("*").order("id").execute()
+        groups = response.data
+
+        if not groups:
+            await update.message.reply_text("Hozircha guruhlar mavjud emas.")
+            return
+
+        text = "📚 GURUHLAR RO‘YXATI:\n\n"
+
+        for group in groups:
+            text += (
+                f"🔹 {group['name']}\n"
+                f"📖 Fan: {group['subject']}\n"
+                f"💰 Oylik to‘lov: {group['monthly_fee']:,.0f} so‘m\n\n"
+            )
+
+        await update.message.reply_text(text)
+
+    except Exception:
+        logger.exception("Guruhlar ro‘yxatini olishda xatolik")
+        await update.message.reply_text("❌ Guruhlarni olishda xatolik yuz berdi.")
 def main():
     application = Application.builder().token(TOKEN).build()
 
@@ -216,6 +243,7 @@ def main():
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("admin", admin_check))
     application.add_handler(CommandHandler("students", students_list))
+    application.add_handler(CommandHandler("groups", groups_list))
 
     application.add_handler(
         ConversationHandler(
