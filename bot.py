@@ -65,6 +65,13 @@ async def add_student_parent_phone(update: Update, context: ContextTypes.DEFAULT
 
     context.user_data.clear()
     return ConversationHandler.END
+async def add_group_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id):
+        await update.message.reply_text("⛔ Ruxsat yo‘q.")
+        return ConversationHandler.END
+
+    await update.message.reply_text("Guruh nomini kiriting (masalan, BIO-01):")
+    return GROUP_NAME
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
