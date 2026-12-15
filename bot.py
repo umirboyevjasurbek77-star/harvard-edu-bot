@@ -55,7 +55,7 @@ async def admin_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(
             "⛔ Sizda administrator huquqi mavjud emas."
         )
-        async def students_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def students_list(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update.effective_user.id):
         await update.message.reply_text("⛔ Ruxsat yo‘q.")
         return
@@ -71,9 +71,7 @@ async def admin_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
         students = result.data
 
         if not students:
-            await update.message.reply_text(
-                "Hozircha bazada o‘quvchilar mavjud emas."
-            )
+            await update.message.reply_text("Hozircha o‘quvchilar mavjud emas.")
             return
 
         message = "🎓 O‘QUVCHILAR RO‘YXATI:\n\n"
@@ -89,8 +87,10 @@ async def admin_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(message)
 
     except Exception:
-        logger.exception("O‘quvchilar ro‘yxatini olishda xatolik")
-                 await update.message.reply_text("❌ Ma’lumotlarni olishda xatolik yuz berdi.")
+        logger.exception("O‘quvchilar ro‘yxatida xatolik")
+        await update.message.reply_text("❌ Ma’lumotlarni olishda xatolik.")
+
+
 async def dbtest(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         db.table("students").select("id").limit(1).execute()
