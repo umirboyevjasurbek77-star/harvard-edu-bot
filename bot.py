@@ -158,6 +158,23 @@ def main():
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("admin", admin_check))
     application.add_handler(CommandHandler("students", students_list))
+    application.add_handler(
+    ConversationHandler(
+        entry_points=[CommandHandler("addstudent", add_student_start)],
+        states={
+            FULL_NAME: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_name)
+            ],
+            PHONE: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_phone)
+            ],
+            PARENT_PHONE: [
+                MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_parent_phone)
+            ],
+        },
+        fallbacks=[],
+    )
+    )
     application.add_handler(CommandHandler("dbtest", dbtest))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
