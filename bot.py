@@ -42,6 +42,10 @@ async def add_student_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data["full_name"] = update.message.text
     await update.message.reply_text("O‘quvchining telefon raqamini kiriting:")
     return PHONE
+async def add_student_phone(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.user_data["phone"] = update.message.text
+    await update.message.reply_text("O‘quvchining ota-onasi telefon raqamini kiriting:")
+    return PARENT_PHONE
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
