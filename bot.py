@@ -46,6 +46,24 @@ async def add_student_phone(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data["phone"] = update.message.text
     await update.message.reply_text("O‘quvchining ota-onasi telefon raqamini kiriting:")
     return PARENT_PHONE
+async def add_student_parent_phone(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    parent_phone = update.message.text
+
+    try:
+        db.table("students").insert({
+            "full_name": context.user_data["full_name"],
+            "phone": context.user_data["phone"],
+            "parent_phone": parent_phone
+        }).execute()
+
+        await update.message.reply_text("✅ O‘quvchi muvaffaqiyatli bazaga qo‘shildi!")
+
+    except Exception:
+        logger.exception("O‘quvchini saqlashda xatolik")
+        await update.message.reply_text("❌ O‘quvchini saqlashda xatolik yuz berdi.")
+
+    context.user_data.clear()
+    return ConversationHandler.END
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
