@@ -31,6 +31,7 @@ def is_admin(user_id):
     return user_id in ADMIN_IDS
 
 FULL_NAME, PHONE, PARENT_PHONE = range(3)
+GROUP_NAME, GROUP_SUBJECT, GROUP_FEE = range(3, 6)
 async def add_student_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update.effective_user.id):
         await update.message.reply_text("⛔ Ruxsat yo‘q.")
