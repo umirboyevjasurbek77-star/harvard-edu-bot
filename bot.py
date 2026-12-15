@@ -72,6 +72,12 @@ async def add_group_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await update.message.reply_text("Guruh nomini kiriting (masalan, BIO-01):")
     return GROUP_NAME
+async def add_group_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    context.user_data["group_name"] = update.message.text.strip()
+    await update.message.reply_text(
+        "Guruh fanini kiriting (Biologiya yoki Kimyo):"
+    )
+    return GROUP_SUBJECT
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
