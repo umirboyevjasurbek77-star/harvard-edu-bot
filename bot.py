@@ -1,6 +1,6 @@
-
 import os
 import logging
+from supabase import create_client
 from telegram import Update, ReplyKeyboardMarkup
 from telegram.ext import (
     Application,
@@ -11,10 +11,15 @@ from telegram.ext import (
 )
 
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 TOKEN = os.environ["BOT_TOKEN"]
 BASE_URL = os.environ["RENDER_EXTERNAL_URL"]
 PORT = int(os.environ.get("PORT", "10000"))
+
+SUPABASE_URL = os.environ["SUPABASE_URL"]
+SUPABASE_KEY = os.environ["SUPABASE_KEY"]
+db = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
@@ -31,6 +36,18 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Yordam uchun menyudan bo‘limni tanlang.")
+
+async def dbtest(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        db.table("students").select("id").limit(1).execute()
+        await update.message.reply_text(
+            "✅ Supabase bazasiga ulanish muvaffaqiyatli!"
+        )
+    except Exception:
+        logger.exception("Supabase ulanish xatosi")
+        await update.message.reply_text(
+            "❌ Baza bilan ulanishda xatolik. Administrator tekshirishi kerak."
+        )
 
 async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
     messages = {
@@ -50,6 +67,7 @@ def main():
 
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("dbtest", dbtest))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
     )
@@ -63,4 +81,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
