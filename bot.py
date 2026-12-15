@@ -209,7 +209,7 @@ async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
         messages.get(update.message.text, "Menyudan bo‘limni tanlang.")
     )
 
-        def main():
+def main():
     application = Application.builder().token(TOKEN).build()
 
     application.add_handler(CommandHandler("start", start))
