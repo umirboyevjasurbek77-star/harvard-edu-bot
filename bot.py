@@ -233,6 +233,23 @@ def main():
         fallbacks=[],
     )
     )
+        application.add_handler(
+        ConversationHandler(
+            entry_points=[CommandHandler("addgroup", add_group_start)],
+            states={
+                GROUP_NAME: [
+                    MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_name)
+                ],
+                GROUP_SUBJECT: [
+                    MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_subject)
+                ],
+                GROUP_FEE: [
+                    MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_fee)
+                ],
+            },
+            fallbacks=[],
+        )
+        )
     application.add_handler(CommandHandler("dbtest", dbtest))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
