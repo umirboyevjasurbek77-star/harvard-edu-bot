@@ -78,6 +78,18 @@ async def add_group_name(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Guruh fanini kiriting (Biologiya yoki Kimyo):"
     )
     return GROUP_SUBJECT
+async def add_group_subject(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    subject = update.message.text.strip().capitalize()
+
+    if subject not in ["Biologiya", "Kimyo"]:
+        await update.message.reply_text(
+            "❌ Faqat Biologiya yoki Kimyo deb kiriting."
+        )
+        return GROUP_SUBJECT
+
+    context.user_data["group_subject"] = subject
+    await update.message.reply_text("Guruhning oylik to‘lovini so‘mda kiriting:")
+    return GROUP_FEE
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
