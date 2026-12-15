@@ -284,6 +284,6 @@ def main():
         url_path="telegram",
         webhook_url=f"{BASE_URL}/telegram",
     )
-
+    
 if __name__ == "__main__":
     main()
