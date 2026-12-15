@@ -216,6 +216,29 @@ def main():
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("admin", admin_check))
     application.add_handler(CommandHandler("students", students_list))
+        application.add_handler(
+        ConversationHandler(
+            entry_points=[CommandHandler("addstudent", add_student_start)],
+            states={
+                FULL_NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_name)],
+                PHONE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_phone)],
+                PARENT_PHONE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_parent_phone)],
+            },
+            fallbacks=[],
+        )
+    )
+
+    application.add_handler(
+        ConversationHandler(
+            entry_points=[CommandHandler("addgroup", add_group_start)],
+            states={
+                GROUP_NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_name)],
+                GROUP_SUBJECT: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_subject)],
+                GROUP_FEE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_fee)],
+            },
+            fallbacks=[],
+        )
+)
     application.add_handler(
     ConversationHandler(
         entry_points=[CommandHandler("addstudent", add_student_start)],
@@ -233,7 +256,7 @@ def main():
         fallbacks=[],
     )
     )
-        application.add_handler(
+    application.add_handler(
         ConversationHandler(
             entry_points=[CommandHandler("addgroup", add_group_start)],
             states={
