@@ -209,11 +209,48 @@ async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
         messages.get(update.message.text, "Menyudan bo‘limni tanlang.")
     )
 
+        def main():
+    application = Application.builder().token(TOKEN).build()
+
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("admin", admin_check))
+    application.add_handler(CommandHandler("students", students_list))
+
+    application.add_handler(
+        ConversationHandler(
+            entry_points=[CommandHandler("addstudent", add_student_start)],
+            states={
+                FULL_NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_name)],
+                PHONE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_phone)],
+                PARENT_PHONE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_student_parent_phone)],
+            },
+            fallbacks=[],
+        )
+    )
+
+    application.add_handler(
+        ConversationHandler(
+            entry_points=[CommandHandler("addgroup", add_group_start)],
+            states={
+                GROUP_NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_name)],
+                GROUP_SUBJECT: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_subject)],
+                GROUP_FEE: [MessageHandler(filters.TEXT & ~filters.COMMAND, add_group_fee)],
+            },
+            fallbacks=[],
+        )
+    )
+
+    application.add_handler(CommandHandler("dbtest", dbtest))
+    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
+
+    application.run_webhook(
         listen="0.0.0.0",
         port=PORT,
         url_path="telegram",
         webhook_url=f"{BASE_URL}/telegram",
     )
-    
+
+
 if __name__ == "__main__":
     main()
