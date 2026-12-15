@@ -272,7 +272,7 @@ def main():
             },
             fallbacks=[],
         )
-        )
+)
     application.add_handler(CommandHandler("dbtest", dbtest))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
