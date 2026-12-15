@@ -31,6 +31,13 @@ def is_admin(user_id):
     return user_id in ADMIN_IDS
 
 FULL_NAME, PHONE, PARENT_PHONE = range(3)
+async def add_student_start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_admin(update.effective_user.id):
+        await update.message.reply_text("⛔ Ruxsat yo‘q.")
+        return ConversationHandler.END
+
+    await update.message.reply_text("O‘quvchining ism-familiyasini kiriting:")
+    return FULL_NAME
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
