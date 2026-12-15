@@ -20,6 +20,14 @@ PORT = int(os.environ.get("PORT", "10000"))
 SUPABASE_URL = os.environ["SUPABASE_URL"]
 SUPABASE_KEY = os.environ["SUPABASE_KEY"]
 db = create_client(SUPABASE_URL, SUPABASE_KEY)
+ADMIN_IDS = [
+    int(x.strip())
+    for x in os.environ.get("ADMIN_IDS", "").split(",")
+    if x.strip().isdigit()
+]
+
+def is_admin(user_id):
+    return user_id in ADMIN_IDS
 
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
@@ -36,7 +44,17 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Yordam uchun menyudan bo‘limni tanlang.")
+async def admin_check(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_id = update.effective_user.id
 
+    if is_admin(user_id):
+        await update.message.reply_text(
+            "✅ Siz HARVARD EDU administratorisiz!"
+        )
+    else:
+        await update.message.reply_text(
+            "⛔ Sizda administrator huquqi mavjud emas."
+        )
 async def dbtest(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         db.table("students").select("id").limit(1).execute()
@@ -67,6 +85,7 @@ def main():
 
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CommandHandler("admin", admin_check))
     application.add_handler(CommandHandler("dbtest", dbtest))
     application.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
