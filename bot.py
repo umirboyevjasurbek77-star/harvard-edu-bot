@@ -1,6 +1,6 @@
+
 import os
 import logging
-from flask import Flask, request
 from telegram import Update, ReplyKeyboardMarkup
 from telegram.ext import (
     Application,
@@ -13,7 +13,8 @@ from telegram.ext import (
 logging.basicConfig(level=logging.INFO)
 
 TOKEN = os.environ["BOT_TOKEN"]
-WEBHOOK_URL = os.environ["WEBHOOK_URL"]
+BASE_URL = os.environ["RENDER_EXTERNAL_URL"]
+PORT = int(os.environ.get("PORT", "10000"))
 
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
@@ -21,14 +22,10 @@ MENU = [
     ["⚠️ Qarzdorlik", "📞 Administrator"],
 ]
 
-app_web = Flask(__name__)
-bot_app = Application.builder().token(TOKEN).build()
-
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = ReplyKeyboardMarkup(MENU, resize_keyboard=True)
     await update.message.reply_text(
-        "🎓 HARVARD EDU BOT ga xush kelibsiz!\n\n"
-        "Kerakli bo‘limni tanlang:",
+        "🎓 HARVARD EDU BOT ga xush kelibsiz!",
         reply_markup=keyboard,
     )
 
@@ -48,41 +45,22 @@ async def reply(update: Update, context: ContextTypes.DEFAULT_TYPE):
         messages.get(update.message.text, "Menyudan bo‘limni tanlang.")
     )
 
-bot_app.add_handler(CommandHandler("start", start))
-bot_app.add_handler(CommandHandler("help", help_command))
-bot_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, reply))
+def main():
+    application = Application.builder().token(TOKEN).build()
 
-@app_web.get("/")
-def home():
-    return "HARVARD EDU BOT ishlayapti!"
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(
+        MessageHandler(filters.TEXT & ~filters.COMMAND, reply)
+    )
 
-@app_web.post("/webhook")
-async def webhook():
-    data = request.get_json(force=True)
-    update = Update.de_json(data, bot_app.bot)
-    await bot_app.process_update(update)
-    return "OK"
+    application.run_webhook(
+        listen="0.0.0.0",
+        port=PORT,
+        url_path="telegram",
+        webhook_url=f"{BASE_URL}/telegram",
+    )
 
-@app_web.post("/set-webhook")
-async def set_webhook():
-    await bot_app.bot.set_webhook(f"{WEBHOOK_URL}/webhook")
-    return "Webhook sozlandi!"
-
-async def initialize():
-    await bot_app.initialize()
-    await bot_app.start()
-
-@app_web.before_request
-def ensure_started():
-    import asyncio
-    if not getattr(bot_app, "_started_once", False):
-        pass
-
-import asyncio
-
-@app_web.before_request
-async def start_bot():
-    if not getattr(app_web, "_bot_initialized", False):
-        await initialize()
-        app_web._bot_initialized = True
+if __name__ == "__main__":
+    main()
     
