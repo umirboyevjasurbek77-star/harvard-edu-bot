@@ -90,6 +90,38 @@ async def add_group_subject(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data["group_subject"] = subject
     await update.message.reply_text("Guruhning oylik to‘lovini so‘mda kiriting:")
     return GROUP_FEE
+async def add_group_fee(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        fee = float(update.message.text.replace(" ", "").replace(",", ""))
+
+        if fee <= 0:
+            raise ValueError
+
+    except ValueError:
+        await update.message.reply_text(
+            "❌ To‘lov summasini to‘g‘ri kiriting. Masalan: 500000"
+        )
+        return GROUP_FEE
+
+    try:
+        db.table("groups").insert({
+            "name": context.user_data["group_name"],
+            "subject": context.user_data["group_subject"],
+            "monthly_fee": fee
+        }).execute()
+
+        await update.message.reply_text(
+            "✅ Guruh muvaffaqiyatli yaratildi!"
+        )
+
+    except Exception:
+        logger.exception("Guruhni saqlashda xatolik")
+        await update.message.reply_text(
+            "❌ Guruhni yaratishda xatolik yuz berdi."
+        )
+
+    context.user_data.clear()
+    return ConversationHandler.END
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
