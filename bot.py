@@ -30,6 +30,7 @@ ADMIN_IDS = [
 def is_admin(user_id):
     return user_id in ADMIN_IDS
 
+FULL_NAME, PHONE, PARENT_PHONE = range(3)
 MENU = [
     ["📅 Dars jadvali", "📋 Davomat"],
     ["📝 Test natijalari", "💳 To‘lovlar"],
